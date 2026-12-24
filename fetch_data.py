@@ -25,6 +25,8 @@ from io import StringIO
 import numpy as np
 import pandas as pd
 
+import parlays
+
 POSITIONS = ["QB", "RB", "WR", "TE"]
 FORMATS = ["std", "half", "ppr"]
 
@@ -758,6 +760,11 @@ def main():
     dump(hist, hist_path)
     print(f"Wrote {hist_path}: seasons {hist['seasons'][0]}-{hist['seasons'][-1]}")
     m = data["meta"]
+    try:  # a problem here should never stop the rest of the site from updating
+        parlays.update(sched_raw, season, m["next_week"], m["last_completed_week"],
+                       os.path.join(os.path.dirname(args.out) or ".", "parlays.json"))
+    except Exception as e:
+        print(f"::warning::Parlays were not updated: {e!r}")
     print(f"Wrote {args.out}: {len(data['rows'])} player-games, stats through week {m['latest_stats_week']}, "
           f"projections for week {m['next_week']}, {len(data['injuries']['list'])} injury entries, "
           f"roster %: {'ESPN' if m['espn'] else 'estimated'}")
